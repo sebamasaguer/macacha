@@ -2,8 +2,16 @@ import os
 
 
 class ChatClient:
-    MODEL_OPENAI = "gpt-4o-mini"
-    MODEL_GEMINI = "gemini-2.0-flash"
+    DEFAULT_MODEL_OPENAI = "gpt-4o-mini"
+    DEFAULT_MODEL_GEMINI = "gemini-2.0-flash"
+
+    @property
+    def MODEL_OPENAI(self) -> str:
+        return os.environ.get("CHAT_MODEL_OPENAI", "").strip() or self.DEFAULT_MODEL_OPENAI
+
+    @property
+    def MODEL_GEMINI(self) -> str:
+        return os.environ.get("CHAT_MODEL_GEMINI", "").strip() or self.DEFAULT_MODEL_GEMINI
 
     def __init__(self, sdk_client, sdk_client_gemini=None):
         self._sdk_client = sdk_client
