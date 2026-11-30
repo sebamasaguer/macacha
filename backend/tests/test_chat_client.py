@@ -37,9 +37,9 @@ class _FakeCompletions:
         self.last_call = None
         self.llamadas = 0
 
-    def create(self, model, messages, tools, stream=False):
+    def create(self, model, messages, tools, stream=False, **extra):
         self.llamadas += 1
-        self.last_call = {"model": model, "messages": messages, "tools": tools, "stream": stream}
+        self.last_call = {"model": model, "messages": messages, "tools": tools, "stream": stream, **extra}
         if self._error is not None:
             raise self._error
         return iter(self._chunks)
@@ -181,3 +181,15 @@ def test_completar_streaming_corte_a_mitad_de_stream_no_reintenta_con_gemini():
     except RuntimeError as exc:
         assert str(exc) == "se cortó la conexión"
     assert fake_gemini.chat.completions.llamadas == 0
+
+
+def test_reasoning_effort_se_envia_solo_si_esta_configurado(monkeypatch):
+    monkeypatch.delenv("CHAT_REASONING_EFFORT", raising=False)
+    fake = _FakeOpenAISDK(chunks=[_FakeChunk(_FakeDelta(content="ok"))])
+    list(ChatClient(fake).completar_streaming([{"role": "user", "content": "hola"}], []))
+    assert "reasoning_effort" not in fake.chat.completions.last_call
+
+    monkeypatch.setenv("CHAT_REASONING_EFFORT", "none")
+    fake = _FakeOpenAISDK(chunks=[_FakeChunk(_FakeDelta(content="ok"))])
+    list(ChatClient(fake).completar_streaming([{"role": "user", "content": "hola"}], []))
+    assert fake.chat.completions.last_call["reasoning_effort"] == "none"

@@ -13,14 +13,23 @@ class ChatClient:
     def MODEL_GEMINI(self) -> str:
         return os.environ.get("CHAT_MODEL_GEMINI", "").strip() or self.DEFAULT_MODEL_GEMINI
 
+    @property
+    def REASONING_EFFORT_OPENAI(self) -> str | None:
+        # Los modelos con razonamiento (p. ej. gpt-6-luna) exigen "none" para usar
+        # herramientas en chat completions; gpt-4o-mini no acepta el parámetro.
+        return os.environ.get("CHAT_REASONING_EFFORT", "").strip() or None
+
     def __init__(self, sdk_client, sdk_client_gemini=None):
         self._sdk_client = sdk_client
         self._sdk_client_gemini = sdk_client_gemini
 
     def completar_streaming(self, messages: list[dict], tools: list[dict]):
         try:
+            extra = {}
+            if self.REASONING_EFFORT_OPENAI:
+                extra["reasoning_effort"] = self.REASONING_EFFORT_OPENAI
             stream = self._sdk_client.chat.completions.create(
-                model=self.MODEL_OPENAI, messages=messages, tools=tools, stream=True
+                model=self.MODEL_OPENAI, messages=messages, tools=tools, stream=True, **extra
             )
             proveedor = "openai"
         except Exception:
