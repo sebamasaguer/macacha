@@ -1,6 +1,7 @@
 import os
 
 import pytest
+from psycopg_pool import PoolTimeout
 
 from db.pool import crear_pool
 from ingest import repository as repo
@@ -64,5 +65,40 @@ def test_pool_connections_decode_vector_column_as_list(clean_db):
 
         assert not isinstance(embedding_leido, str)
         assert list(embedding_leido)[:3] == pytest.approx([0.1, 0.2, 0.3], rel=1e-4)
+    finally:
+        pool.close()
+
+
+def _tomar_a_la_vez(pool, cantidad: int) -> int:
+    """Devuelve cuántas conexiones se pudieron tener abiertas al mismo tiempo."""
+    tomadas = []
+    try:
+        for _ in range(cantidad):
+            try:
+                tomadas.append(pool.getconn(timeout=2))
+            except PoolTimeout:
+                break
+        return len(tomadas)
+    finally:
+        for conn in tomadas:
+            pool.putconn(conn)
+
+
+def test_pool_atiende_por_defecto_20_conexiones_simultaneas(monkeypatch):
+    monkeypatch.delenv("DB_POOL_MAX_SIZE", raising=False)
+    pool = crear_pool(_test_database_url())
+    try:
+        assert _tomar_a_la_vez(pool, 21) == 20
+    finally:
+        pool.close()
+
+
+@pytest.mark.parametrize("valor, esperado", [("6", 6), ("2", 2), ("", 20), ("abc", 20), ("0", 20)])
+def test_pool_tamano_maximo_configurable(monkeypatch, valor, esperado):
+    monkeypatch.setenv("DB_POOL_MAX_SIZE", valor)
+    pool = crear_pool(_test_database_url())
+    try:
+        assert pool.max_size == esperado
+        assert pool.min_size <= pool.max_size
     finally:
         pool.close()

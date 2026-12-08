@@ -152,6 +152,7 @@ git push -u origin main
    | `DATABASE_URL` | connection string de la Database del paso 2 |
    | `OPENAI_API_KEY` | tu key real de producción |
    | `GEMINI_API_KEY` | opcional |
+   | `DB_POOL_MAX_SIZE` | opcional (20): conexiones por proceso y tope de chats simultáneos; la suma de todos los procesos tiene que quedar por debajo del `max_connections` de Postgres (100 por defecto) |
    | `ADMIN_JWT_SECRET` | el generado en el paso 1 |
    | `FRONTEND_ORIGIN` | `https://macacha.saltia.com.ar` |
    | `COOKIE_DOMAIN` | `macacha.saltia.com.ar` (sin esto la cookie de sesión del admin queda atada a `api.…` y el middleware del frontend no la ve: el login vuelve al formulario) |
