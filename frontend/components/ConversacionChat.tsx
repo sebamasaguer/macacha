@@ -5,6 +5,7 @@ import type { MensajeAdmin } from "../lib/admin-api";
 import { etiquetaProveedor, extraerDetalleToolCalls } from "../lib/admin-chats";
 import { textoMotivo, type FeedbackVoto } from "../lib/feedback";
 import { BurbujaMensaje } from "./BurbujaMensaje";
+import { RespuestaMarkdown } from "./RespuestaMarkdown";
 
 export function ConversacionChat({ mensajes }: { mensajes: MensajeAdmin[] }) {
   const visibles = mensajes.filter((m) => m.rol === "user" || m.rol === "assistant");
@@ -13,7 +14,11 @@ export function ConversacionChat({ mensajes }: { mensajes: MensajeAdmin[] }) {
     <div className="mx-auto max-w-2xl space-y-3">
       {visibles.map((mensaje, indice) => (
         <BurbujaMensaje key={indice} esUsuario={mensaje.rol === "user"}>
-          <p className="whitespace-pre-wrap">{mensaje.contenido}</p>
+          {mensaje.rol === "assistant" ? (
+            <RespuestaMarkdown texto={mensaje.contenido ?? ""} />
+          ) : (
+            <p className="whitespace-pre-wrap">{mensaje.contenido}</p>
+          )}
           {mensaje.rol === "assistant" && mensaje.proveedor && (
             <span className="mt-1 inline-block rounded bg-gray-200 px-1.5 py-0.5 text-xs text-gray-600">
               {etiquetaProveedor(mensaje.proveedor)}

@@ -1,6 +1,7 @@
 import type { Mensaje } from "../hooks/useChatStream";
 import { BurbujaMensaje } from "./BurbujaMensaje";
 import { FeedbackRespuesta } from "./FeedbackRespuesta";
+import { RespuestaMarkdown } from "./RespuestaMarkdown";
 
 export function ChatMessage({
   mensaje,
@@ -22,7 +23,11 @@ export function ChatMessage({
       esUsuario={esUsuario}
       className={mensaje.error ? "border border-red-500 dark:border-red-400" : ""}
     >
-      <p className="whitespace-pre-wrap">{mensaje.contenido}</p>
+      {esUsuario || mensaje.error ? (
+        <p className="whitespace-pre-wrap">{mensaje.contenido}</p>
+      ) : (
+        <RespuestaMarkdown texto={mensaje.contenido} />
+      )}
       {mensaje.fuentes && mensaje.fuentes.length > 0 && (
         <ul className="mt-2 border-t border-gray-300 pt-2 text-sm dark:border-white/20">
           {mensaje.fuentes.map((fuente) => (
