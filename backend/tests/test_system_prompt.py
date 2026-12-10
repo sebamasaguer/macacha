@@ -26,6 +26,12 @@ def test_prohibe_consejos_generales_fuera_de_las_herramientas():
     assert "tu única fuente" in prompt
 
 
+def test_prohibe_el_lunfardo_aunque_el_tono_sea_cercano():
+    prompt = _normalizado()
+
+    assert "sin lunfardo ni jerga" in prompt
+
+
 def test_exige_voseo_rioplatense():
     prompt = _normalizado()
 
